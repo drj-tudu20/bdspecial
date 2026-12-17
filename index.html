@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Birthday Surprise</title>
+  <style>
+    :root {
+      --bg-1: #fff6f8;
+      --bg-2: #fdf0f4;
+      --card: rgba(255, 255, 255, 0.92);
+      --ink: #2b1d24;
+      --muted: #6e5863;
+      --rose: #d95d82;
+      --rose-dark: #b94468;
+      --rose-soft: #fde4ec;
+      --gold: #d59b49;
+      --line: rgba(217, 93, 130, 0.2);
+      --shadow: 0 22px 60px rgba(84, 34, 54, 0.14);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, #ffe3ec 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, #fff0d9 0%, transparent 38%),
+        radial-gradient(circle at 50% 90%, #f9dce7 0%, transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 96px;
+      overflow-x: hidden;
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(50px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      animation: floatOrb 10s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 260px; height: 260px; background: #ffc2d4; top: -40px; left: -40px; }
+    .orb-2 { width: 300px; height: 300px; background: #ffe5b4; bottom: -60px; right: -50px; animation-delay: 2s; }
+
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(20px, 25px) scale(1.08); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--line);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--rose-dark);
+      backdrop-filter: blur(10px);
+    }
+
+    .edit-btn {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+    }
+    .edit-btn:hover {
+      background: var(--rose);
+      color: #fff;
+      border-color: var(--rose);
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 34px 28px;
+      animation: fadeUp 0.45s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    h1, h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    h1 { font-size: clamp(2rem, 5vw, 2.7rem); margin-bottom: 10px; }
+    h2 { font-size: clamp(1.7rem, 4vw, 2.2rem); margin-bottom: 10px; }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .pin-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .pin-box {
+      width: 56px;
+      height: 64px;
+      border-radius: 16px;
+      border: 2px solid var(--line);
+      background: #fff;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+      transition: 0.2s;
+    }
+    .pin-box:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 4px rgba(217, 93, 130, 0.14);
+    }
+
+    .error-msg {
+      color: #c92a55;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 20px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(217, 93, 130, 0.28);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(217, 93, 130, 0.35);
+    }
+
+    .btn-soft {
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+    }
+    .btn-soft:hover { background: #fad2df; }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .btn-ghost:hover {
+      border-color: var(--rose);
+      color: var(--rose-dark);
+    }
+
+    .center { text-align: center; }
+
+    .choice-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .hub-item {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .hub-item:hover {
+      transform: translateY(-4px);
+      border-color: var(--rose);
+      box-shadow: 0 14px 30px rgba(217, 93, 130, 0.14);
+    }
+    .hub-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+    .hub-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; color: var(--ink); }
+    .hub-desc { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      margin: 18px 0 24px;
+    }
+
+    .polaroid {
+      background: #fff;
+      padding: 10px 10px 18px;
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(43, 29, 36, 0.1);
+      border: 1px solid rgba(0,0,0,0.04);
+      transform: rotate(var(--rot, -1.5deg));
+      transition: transform 0.25s ease;
+    }
+    .polaroid:hover { transform: rotate(0deg) scale(1.03); }
+    .polaroid img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: #fce8ef;
+    }
+    .polaroid-cap {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 16px;
+      text-align: center;
+      margin-top: 10px;
+      color: var(--ink);
+    }
+
+    .letter-paper {
+      background: #fffdf9;
+      border: 1px solid #f2dfd3;
+      border-radius: 18px;
+      padding: 26px 22px;
+      line-height: 1.85;
+      font-size: 15.5px;
+      color: #3a2830;
+      white-space: pre-line;
+      box-shadow: inset 0 0 30px rgba(213, 155, 73, 0.06);
+      margin-bottom: 22px;
+    }
+    .letter-sign {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rose-dark);
+      margin-top: 16px;
+      display: block;
+    }
+
+    .video-wrap {
+      border-radius: 18px;
+      overflow: hidden;
+      background: #1c1216;
+      border: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+    .video-wrap video {
+      width: 100%;
+      max-height: 360px;
+      display: block;
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .wish-box {
+      background: linear-gradient(135deg, #fff0f5, #fff8eb);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 26px 22px;
+      text-align: center;
+      margin: 18px 0 24px;
+    }
+    .wish-box p {
+      font-size: 16.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      white-space: pre-line;
+    }
+
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 29, 36, 0.55);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 70;
+      animation: fadeIn 0.25s ease;
+    }
+    .overlay-backdrop.open { display: flex; }
+
+    .popup-card {
+      background: linear-gradient(165deg, #ffffff, #fff2f6);
+      border: 2px solid #ffc2d4;
+      border-radius: 28px;
+      max-width: 410px;
+      width: 100%;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(185, 68, 104, 0.32);
+      animation: popBounce 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes popBounce {
+      0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .playful-emoji {
+      font-size: 56px;
+      display: block;
+      margin-bottom: 10px;
+      animation: wiggle 1.4s ease-in-out infinite;
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+
+    .mp3-corner {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 16px 8px 10px;
+      box-shadow: 0 12px 30px rgba(84, 34, 54, 0.18);
+      max-width: calc(100vw - 36px);
+    }
+
+    .disc-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(217, 93, 130, 0.35);
+    }
+    .disc-btn.playing {
+      animation: spinDisc 4s linear infinite;
+    }
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .mp3-info {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .mp3-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--rose-dark);
+    }
+    .mp3-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 175px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 16, 22, 0.58);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      background: #fff;
+      border-radius: 24px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      border: 1.5px solid #ead6de;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--rose); }
+    .form-group textarea { min-height: 86px; resize: vertical; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #f2e4ea;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="badge">&#10022; A LITTLE SURPRISE &#10022; 12:00 AM</div>
+      <button class="edit-btn" id="openEditorBtn" type="button">&#9998; Edit birthday</button>
+    </div>
+
+    <section class="card screen active center" id="screen-lock">
+      <div style="font-size: 38px; margin-bottom: 8px;">&#128274;</div>
+      <h1>A Secret Keepsake</h1>
+      <p class="subtitle">Enter the 4-digit birthday passcode to unlock your surprise.</p>
+      <div class="pin-row" id="pinRow">
+        <input class="pin-box" type="password" maxlength="1" inputmode="numeric" />
+        <input class="pin-box" type="password" maxlength="1" inputmode="numeric" />
+        <input class="pin-box" type="password" maxlength="1" inputmode="numeric" />
+        <input class="pin-box" type="password" maxlength="1" inputmode="numeric" />
+      </div>
+      <div class="error-msg" id="pinError"></div>
+      <button class="btn btn-primary" id="unlockBtn" type="button">Unlock Surprise &#10024;</button>
+    </section>
+
+    <section class="card screen center" id="screen-question">
+      <div style="font-size: 42px; margin-bottom: 10px;">&#127874;</div>
+      <h1 id="displayQuestion">Are you ready for your birthday surprise?</h1>
+      <p class="subtitle" id="displayShortMsg">Take a deep breath and open your little midnight keepsake.</p>
+      <div class="choice-row">
+        <button class="btn btn-primary" id="yesBtn" type="button">Yes, show me! &#128150;</button>
+        <button class="btn btn-soft" id="noBtn" type="button">No, not yet &#128584;</button>
+      </div>
+    </section>
+
+    <section class="card screen center" id="screen-hub">
+      <h2>Happy Birthday, <span id="displayRecipient">Friend</span>! &#10024;</h2>
+      <p class="subtitle">Choose whichever surprise you want to open.</p>
+      <div class="hub-grid">
+        <button class="hub-item" data-target="screen-memories" type="button">
+          <span class="hub-icon">&#128248;</span>
+          <div class="hub-title">Our Memories</div>
+          <div class="hub-desc">Snapshots and little moments worth keeping forever.</div>
+        </button>
+        <button class="hub-item" data-target="screen-letter" type="button">
+          <span class="hub-icon">&#128140;</span>
+          <div class="hub-title">Personal Letter</div>
+          <div class="hub-desc">A few heartfelt words written especially for today.</div>
+        </button>
+        <button class="hub-item" data-target="screen-video" type="button">
+          <span class="hub-icon">&#127916;</span>
+          <div class="hub-title">Birthday Video</div>
+          <div class="hub-desc">A special video clip saved just for your day.</div>
+        </button>
+      </div>
+    </section>
+
+    <section class="card screen" id="screen-memories">
+      <h2>Sweet Memories &#128248;</h2>
+      <p class="subtitle">Every picture holds a story I'm grateful for.</p>
+      <div class="photo-grid" id="photoGrid"></div>
+      <div class="nav-footer">
+        <button class="btn btn-ghost" data-target="screen-hub" type="button">&larr; Back to choices</button>
+        <button class="btn btn-primary" data-target="screen-conclusion" type="button">Continue &rarr;</button>
+      </div>
+    </section>
+
+    <section class="card screen" id="screen-letter">
+      <h2>For You, On Your Day &#128140;</h2>
+      <p class="subtitle">Read slowly&mdash;every word is meant for you.</p>
+      <div class="letter-paper">
+        <div id="displayLetter"></div>
+        <span class="letter-sign" id="displaySender">&mdash; With love</span>
+      </div>
+      <div class="nav-footer">
+        <button class="btn btn-ghost" data-target="screen-hub" type="button">&larr; Back to choices</button>
+        <button class="btn btn-primary" data-target="screen-conclusion" type="button">Continue &rarr;</button>
+      </div>
+    </section>
+
+    <section class="card screen" id="screen-video">
+      <h2>A Little Video Surprise &#127916;</h2>
+      <p class="subtitle">Press play and enjoy your moment.</p>
+      <div class="video-wrap" id="videoContainer"></div>
+      <div class="nav-footer">
+        <button class="btn btn-ghost" data-target="screen-hub" type="button">&larr; Back to choices</button>
+        <button class="btn btn-primary" data-target="screen-conclusion" type="button">Continue &rarr;</button>
+      </div>
+    </section>
+
+    <section class="card screen center" id="screen-conclusion">
+      <div style="font-size: 44px; margin-bottom: 8px;">&#129346;&#10024;</div>
+      <h1>Make a Wish, <span id="displayRecipientEnd">Friend</span>!</h1>
+      <div class="wish-box">
+        <p id="displayFinalWish"></p>
+      </div>
+      <div class="choice-row">
+        <button class="btn btn-soft" data-target="screen-hub" type="button">&larr; Back to options</button>
+        <button class="btn btn-primary" id="replayConfettiBtn" type="button">Celebrate Again &#127881;</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="overlay-backdrop" id="noModal">
+    <div class="popup-card">
+      <span class="playful-emoji" id="noEmoji">&#129402;</span>
+      <h2 id="noTitle" style="margin-bottom: 8px;">Wait a second!</h2>
+      <p class="subtitle" id="noText" style="margin-bottom: 20px;">
+        Are you really going to say no to your own birthday surprise? Nice try&mdash;the cake is already waiting!
+      </p>
+      <div class="choice-row">
+        <button class="btn btn-primary" id="forceYesBtn" type="button">Okay, fine! Show me &#128150;</button>
+        <button class="btn btn-ghost" id="closeNoModalBtn" type="button">Let me think...</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay-backdrop" id="adminAuthModal">
+    <div class="popup-card" style="max-width: 360px;">
+      <div style="font-size: 40px; margin-bottom: 8px;">&#128272;</div>
+      <h2 style="margin-bottom: 6px;">Owner Verification</h2>
+      <p class="subtitle" style="margin-bottom: 14px;">Enter the private owner password to unlock editing.</p>
+      <input type="password" id="adminPassInput" placeholder="Enter password" style="width:100%; padding:12px; border-radius:12px; border:1.5px solid #ead6de; text-align:center; font-size:18px; letter-spacing:4px; outline:none;" />
+      <div class="error-msg" id="adminPassError" style="margin-top:8px;"></div>
+      <div class="choice-row">
+        <button class="btn btn-ghost" id="cancelAdminBtn" type="button">Cancel</button>
+        <button class="btn btn-primary" id="verifyAdminBtn" type="button">Unlock Editor</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mp3-corner" id="mp3Corner">
+    <button class="disc-btn" id="musicToggleBtn" type="button" title="Play / Pause MP3">&#9654;</button>
+    <div class="mp3-info">
+      <span class="mp3-label">&#127925; MP3 Corner</span>
+      <span class="mp3-title" id="mp3TrackName">No MP3 added yet</span>
+    </div>
+    <audio id="bgAudio" loop preload="auto"></audio>
+  </div>
+
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal-panel">
+      <h2 style="margin-bottom: 6px;">Customize your birthday page &#10047;</h2>
+      <p class="subtitle" style="margin-bottom: 16px;">Change the details, then press Save. Your edits appear immediately.</p>
+
+      <div class="form-group">
+        <label>Birthday person's name</label>
+        <input type="text" id="inpRecipient" />
+      </div>
+
+      <div class="form-group">
+        <label>Your name / sender</label>
+        <input type="text" id="inpSender" />
+      </div>
+
+      <div class="form-group">
+        <label>Recipient Passcode (4 digits)</label>
+        <input type="text" id="inpPasscode" maxlength="4" inputmode="numeric" />
+      </div>
+
+      <div class="form-group">
+        <label>Opening question</label>
+        <input type="text" id="inpQuestion" />
+      </div>
+
+      <div class="form-group">
+        <label>Short birthday message</label>
+        <input type="text" id="inpShortMsg" />
+      </div>
+
+      <div class="form-group">
+        <label>Personal letter</label>
+        <textarea id="inpLetter"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Final wish</label>
+        <textarea id="inpFinalWish"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>&#127925; MP3 Corner Track (upload MP3 or paste audio link)</label>
+        <input type="file" id="inpAudioFile" accept="audio/mp3,audio/*" />
+        <input type="text" id="inpAudioUrl" placeholder="Paste direct .mp3 link (optional)" style="margin-top: 8px;" />
+        <div class="hint">Plays in the floating MP3 corner at the bottom-left.</div>
+      </div>
+
+      <div class="form-group">
+        <label>Upload photos directly (select multiple photos)</label>
+        <input type="file" id="inpPhotoFiles" accept="image/*" multiple />
+        <div class="hint">Photos are resized in your browser to keep the page lighter. You can also paste image links below.</div>
+      </div>
+
+      <div class="form-group">
+        <label>Or add photo URLs (one per line; optional)</label>
+        <textarea id="inpPhotoUrls" placeholder="Paste image links here..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Birthday video (optional)</label>
+        <input type="file" id="inpVideoFile" accept="video/mp4,video/*" />
+        <input type="text" id="inpVideoUrl" placeholder="Paste hosted MP4 link (optional)" style="margin-top: 8px;" />
+        <div class="hint">Choose an MP4 video from your device, or paste a hosted MP4 link.</div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-soft" id="exportLockedBtn" type="button">&#128274; Export Locked Version</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" id="cancelEditBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" id="saveEditBtn" type="button">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER_PRIVATE_PASSWORD = "2009";
+    const IS_LOCKED_FOR_RECIPIENT = false;
+
+    const DEFAULT_DATA = {
+      recipient: "Friend",
+      sender: "With love",
+      passcode: "1234",
+      question: "Are you ready for your birthday surprise?",
+      shortMsg: "Take a deep breath and open your little midnight keepsake.",
+      letter: "Happy Birthday!\n\nToday is all about celebrating the kindness, laughter, and warmth you bring into everyone's life. Thank you for every conversation, every shared laugh, and every memory we've built along the way.\n\nMay this new year bring you calm mornings, exciting adventures, and everything your heart has been wishing for.",
+      finalWish: "Here is to another year of health, happiness, and unforgettable moments. Keep shining just the way you do—happy birthday once again!",
+      audioUrl: "",
+      audioName: "No MP3 added yet",
+      photos: [],
+      videoUrl: ""
+    };
+
+    let state = JSON.parse(localStorage.getItem("bday_scrapbook_v3") || "null") || JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+    if (IS_LOCKED_FOR_RECIPIENT) {
+      var eb = document.getElementById("openEditorBtn");
+      var em = document.getElementById("editorModal");
+      var am = document.getElementById("adminAuthModal");
+      if (eb) eb.remove();
+      if (em) em.remove();
+      if (am) am.remove();
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(function(s) { s.classList.remove("active"); });
+      var target = document.getElementById(id);
+      if (target) target.classList.add("active");
+      if (id === "screen-conclusion") launchConfetti();
+    }
+
+    function renderAll() {
+      document.getElementById("displayRecipient").textContent = state.recipient;
+      document.getElementById("displayRecipientEnd").textContent = state.recipient;
+      document.getElementById("displayQuestion").textContent = state.question;
+      document.getElementById("displayShortMsg").textContent = state.shortMsg;
+      document.getElementById("displayLetter").textContent = state.letter;
+      document.getElementById("displaySender").textContent = "\u2014 " + state.sender;
+      document.getElementById("displayFinalWish").textContent = state.finalWish;
+
+      var grid = document.getElementById("photoGrid");
+      grid.innerHTML = "";
+      var rots = ["-2deg", "1.5deg", "-1deg", "2deg"];
+      var photos = state.photos || [];
+      if (photos.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:28px; background:#fff; border-radius:16px; border:1px dashed var(--line); color:var(--muted);">No photos added yet. Click "Edit birthday" (password: 2009) to upload your favorite photos!</div>';
+      } else {
+        photos.forEach(function(src, idx) {
+          var div = document.createElement("div");
+          div.className = "polaroid";
+          div.style.setProperty("--rot", rots[idx % rots.length]);
+          div.innerHTML = '<img src="' + src + '" alt="Memory ' + (idx + 1) + '" /><div class="polaroid-cap">Memory #' + (idx + 1) + '</div>';
+          grid.appendChild(div);
+        });
+      }
+
+      var vWrap = document.getElementById("videoContainer");
+      if (state.videoUrl) {
+        vWrap.innerHTML = '<video controls playsinline src="' + state.videoUrl + '"></video>';
+      } else {
+        vWrap.innerHTML = '<div style="padding:40px 20px; text-align:center; color:#f7dce5;">No video added yet. Open "Edit birthday" (password: 2009) to upload an MP4 or paste a video link!</div>';
+      }
+
+      var audio = document.getElementById("bgAudio");
+      var trackLabel = document.getElementById("mp3TrackName");
+      if (state.audioUrl) {
+        if (audio.src !== state.audioUrl) audio.src = state.audioUrl;
+        trackLabel.textContent = state.audioName || "Birthday Track.mp3";
+      } else {
+        trackLabel.textContent = "No MP3 added yet";
+      }
+    }
+
+    // Independent navigation: Memories, Letter, and Video each go directly to screen-conclusion
+    document.addEventListener("click", function(e) {
+      var btn = e.target.closest("[data-target]");
+      if (btn) showScreen(btn.getAttribute("data-target"));
+    });
+
+    // Recipient 4-digit passcode logic
+    var pinBoxes = Array.prototype.slice.call(document.querySelectorAll(".pin-box"));
+    pinBoxes.forEach(function(box, idx) {
+      box.addEventListener("input", function() {
+        box.value = box.value.replace(/\D/g, "");
+        if (box.value && idx < pinBoxes.length - 1) pinBoxes[idx + 1].focus();
+      });
+      box.addEventListener("keydown", function(e) {
+        if (e.key === "Backspace" && !box.value && idx > 0) pinBoxes[idx - 1].focus();
+        if (e.key === "Enter") document.getElementById("unlockBtn").click();
+      });
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", function() {
+      var entered = pinBoxes.map(function(b) { return b.value; }).join("");
+      if (entered === String(state.passcode)) {
+        document.getElementById("pinError").textContent = "";
+        showScreen("screen-question");
+        tryPlayMusic();
+      } else {
+        document.getElementById("pinError").textContent = "Oops! Wrong 4-digit passcode. Try again.";
+      }
+    });
+
+    // Attractive "No" Popup Modal
+    var noMessages = [
+      { emoji: "\uD83E\uDD7A", title: "Wait a second!", text: "Are you really going to say no to your own birthday surprise? Nice try\u2014the candles are already lit!" },
+      { emoji: "\uD83C\uDF82", title: "Too late to turn back!", text: "Your surprise has been waiting just for you. Go ahead and click Yes!" },
+      { emoji: "\u2728", title: "Nice try!", text: "The 'No' button is purely decorative today. Tap Yes to see what's inside!" }
+    ];
+    var noCount = 0;
+
+    document.getElementById("noBtn").addEventListener("click", function() {
+      var item = noMessages[noCount % noMessages.length];
+      noCount++;
+      document.getElementById("noEmoji").textContent = item.emoji;
+      document.getElementById("noTitle").textContent = item.title;
+      document.getElementById("noText").textContent = item.text;
+      document.getElementById("noModal").classList.add("open");
+    });
+
+    document.getElementById("closeNoModalBtn").addEventListener("click", function() {
+      document.getElementById("noModal").classList.remove("open");
+    });
+
+    document.getElementById("yesBtn").addEventListener("click", function() {
+      showScreen("screen-hub");
+      launchConfetti();
+    });
+
+    document.getElementById("forceYesBtn").addEventListener("click", function() {
+      document.getElementById("noModal").classList.remove("open");
+      showScreen("screen-hub");
+      launchConfetti();
+    });
+
+    // MP3 Corner Controls
+    var bgAudio = document.getElementById("bgAudio");
+    var musicToggleBtn = document.getElementById("musicToggleBtn");
+
+    function tryPlayMusic() {
+      if (!state.audioUrl) return;
+      bgAudio.play().then(function() {
+        musicToggleBtn.innerHTML = "&#10074;&#10074;";
+        musicToggleBtn.classList.add("playing");
+      }).catch(function() {});
+    }
+
+    musicToggleBtn.addEventListener("click", function() {
+      if (!state.audioUrl) {
+        alert("No MP3 track added yet! Click 'Edit birthday' (password: 2009) to upload an MP3.");
+        return;
+      }
+      if (bgAudio.paused) {
+        bgAudio.play();
+        musicToggleBtn.innerHTML = "&#10074;&#10074;";
+        musicToggleBtn.classList.add("playing");
+      } else {
+        bgAudio.pause();
+        musicToggleBtn.innerHTML = "&#9654;";
+        musicToggleBtn.classList.remove("playing");
+      }
+    });
+
+    // Owner-Only Edit Lock ("2009")
+    if (!IS_LOCKED_FOR_RECIPIENT) {
+      var adminAuthModal = document.getElementById("adminAuthModal");
+      var adminPassInput = document.getElementById("adminPassInput");
+      var adminPassError = document.getElementById("adminPassError");
+      var editorModal = document.getElementById("editorModal");
+
+      function openActualEditor() {
+        document.getElementById("inpRecipient").value = state.recipient;
+        document.getElementById("inpSender").value = state.sender;
+        document.getElementById("inpPasscode").value = state.passcode;
+        document.getElementById("inpQuestion").value = state.question;
+        document.getElementById("inpShortMsg").value = state.shortMsg;
+        document.getElementById("inpLetter").value = state.letter;
+        document.getElementById("inpFinalWish").value = state.finalWish;
+        document.getElementById("inpAudioUrl").value = state.audioUrl.indexOf("data:") === 0 ? "" : state.audioUrl;
+        document.getElementById("inpPhotoUrls").value = (state.photos || []).filter(function(p) { return p.indexOf("data:") !== 0; }).join("\n");
+        document.getElementById("inpVideoUrl").value = state.videoUrl.indexOf("data:") === 0 ? "" : state.videoUrl;
+        editorModal.classList.add("open");
+      }
+
+      document.getElementById("openEditorBtn").addEventListener("click", function() {
+        adminPassInput.value = "";
+        adminPassError.textContent = "";
+        adminAuthModal.classList.add("open");
+        setTimeout(function() { adminPassInput.focus(); }, 50);
+      });
+
+      document.getElementById("cancelAdminBtn").addEventListener("click", function() {
+        adminAuthModal.classList.remove("open");
+      });
+
+      document.getElementById("verifyAdminBtn").addEventListener("click", function() {
+        if (adminPassInput.value.trim() === OWNER_PRIVATE_PASSWORD) {
+          adminAuthModal.classList.remove("open");
+          openActualEditor();
+        } else {
+          adminPassError.textContent = "Access denied. Only the owner can edit this page.";
+        }
+      });
+
+      adminPassInput.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") document.getElementById("verifyAdminBtn").click();
+      });
+
+      document.getElementById("cancelEditBtn").addEventListener("click", function() {
+        editorModal.classList.remove("open");
+      });
+
+      function fileToDataUrl(file) {
+        return new Promise(function(resolve) {
+          var reader = new FileReader();
+          reader.onload = function() { resolve(reader.result); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function resizeImageFile(file, maxWidth) {
+        maxWidth = maxWidth || 1000;
+        return new Promise(function(resolve) {
+          var reader = new FileReader();
+          reader.onload = function(e) {
+            var img = new Image();
+            img.onload = function() {
+              var scale = Math.min(1, maxWidth / img.width);
+              var canvas = document.createElement("canvas");
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.82));
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      document.getElementById("saveEditBtn").addEventListener("click", async function() {
+        state.recipient = document.getElementById("inpRecipient").value.trim() || "Friend";
+        state.sender = document.getElementById("inpSender").value.trim() || "With love";
+        var pin = document.getElementById("inpPasscode").value.replace(/\D/g, "");
+        if (pin.length === 4) state.passcode = pin;
+        state.question = document.getElementById("inpQuestion").value.trim() || state.question;
+        state.shortMsg = document.getElementById("inpShortMsg").value.trim() || state.shortMsg;
+        state.letter = document.getElementById("inpLetter").value;
+        state.finalWish = document.getElementById("inpFinalWish").value;
+
+        var audioFile = document.getElementById("inpAudioFile").files[0];
+        var audioUrl = document.getElementById("inpAudioUrl").value.trim();
+        if (audioFile) {
+          state.audioUrl = await fileToDataUrl(audioFile);
+          state.audioName = audioFile.name;
+        } else if (audioUrl) {
+          state.audioUrl = audioUrl;
+          state.audioName = audioUrl.split("/").pop().split("?")[0] || "Birthday Track.mp3";
+        }
+
+        var photoFiles = Array.prototype.slice.call(document.getElementById("inpPhotoFiles").files);
+        var urlLines = document.getElementById("inpPhotoUrls").value.split("\n").map(function(s) { return s.trim(); }).filter(Boolean);
+        var existingUploaded = (state.photos || []).filter(function(p) { return p.indexOf("data:") === 0; });
+        var newPhotos = photoFiles.length > 0 ? [] : existingUploaded;
+        newPhotos = newPhotos.concat(urlLines);
+        if (photoFiles.length > 0) {
+          for (var i = 0; i < photoFiles.length; i++) {
+            newPhotos.push(await resizeImageFile(photoFiles[i]));
+          }
+        }
+        state.photos = newPhotos;
+
+        var videoFile = document.getElementById("inpVideoFile").files[0];
+        var videoUrl = document.getElementById("inpVideoUrl").value.trim();
+        if (videoFile) {
+          state.videoUrl = await fileToDataUrl(videoFile);
+        } else if (videoUrl) {
+          state.videoUrl = videoUrl;
+        }
+
+        try {
+          localStorage.setItem("bday_scrapbook_v3", JSON.stringify(state));
+        } catch (err) {
+          alert("Large media active in current session. Click 'Export Locked Version' to save everything permanently inside the HTML file!");
+        }
+
+        renderAll();
+        editorModal.classList.remove("open");
+      });
+
+      document.getElementById("exportLockedBtn").addEventListener("click", function() {
+        var htmlContent = document.documentElement.outerHTML;
+        htmlContent = htmlContent.replace(
+          "const IS_LOCKED_FOR_RECIPIENT = false;",
+          "const IS_LOCKED_FOR_RECIPIENT = true;"
+        );
+        htmlContent = htmlContent.replace(
+          /const DEFAULT_DATA = \{[\s\S]*?\};/,
+          "const DEFAULT_DATA = " + JSON.stringify(state) + ";"
+        );
+        var blob = new Blob(["<!DOCTYPE html>\n" + htmlContent], { type: "text/html;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "Happy_Birthday_" + state.recipient.replace(/\s+/g, "_") + ".html";
+        a.click();
+      });
+    }
+
+    function launchConfetti() {
+      var colors = ["#d95d82", "#f4a261", "#e9c46a", "#ff8fab", "#cdb4db"];
+      for (var i = 0; i < 45; i++) {
+        var piece = document.createElement("div");
+        piece.style.position = "fixed";
+        piece.style.width = "9px";
+        piece.style.height = "9px";
+        piece.style.background = colors[i % colors.length];
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.top = "-12px";
+        piece.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        piece.style.zIndex = "99";
+        piece.style.pointerEvents = "none";
+        document.body.appendChild(piece);
+
+        var duration = 1800 + Math.random() * 1600;
+        piece.animate([
+          { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+          { transform: "translateY(105vh) rotate(" + (360 + Math.random() * 360) + "deg)", opacity: 0.2 }
+        ], { duration: duration, easing: "cubic-bezier(.25,.8,.25,1)" }).onfinish = function() { this.effect.target.remove(); };
+      }
+    }
+
+    document.getElementById("replayConfettiBtn").addEventListener("click", launchConfetti);
+
+    renderAll();
+  </script>
+</body>
+</html>
